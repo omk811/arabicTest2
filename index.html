@@ -7,99 +7,61 @@
 <style>
 body {
   font-family: 'Cairo', sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  margin: 0;
-  padding: 20px;
+  background: linear-gradient(135deg,#667eea,#764ba2);
+  margin: 0; padding: 20px;
 }
 .container {
-  max-width: 900px;
-  margin: auto;
-  background: #fff;
-  border-radius: 20px;
-  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  max-width: 900px; margin: auto; background: white;
+  border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
   overflow: hidden;
 }
 .header {
-  background: linear-gradient(45deg, #4CAF50, #45a049);
-  color: #fff;
-  text-align: center;
-  padding: 25px;
-}
-.header h1 {
-  margin: 0;
-  font-size: 28px;
-}
-.student-info {
-  text-align: center;
-  padding: 20px;
-  background: #f8f9fa;
-  border-bottom: 2px solid #eee;
-}
-.student-info input {
-  width: 70%;
-  padding: 10px;
-  border: 2px solid #ccc;
-  border-radius: 8px;
-  font-size: 16px;
-}
-.section-title {
-  background: linear-gradient(45deg, #FF6B6B, #ee5a52);
-  color: white;
-  text-align: center;
-  padding: 12px;
-  font-weight: bold;
-  margin: 20px;
-  border-radius: 10px;
+  background: linear-gradient(45deg,#4CAF50,#45a049);
+  color: white; text-align: center; padding: 25px;
 }
 .question {
-  background: #fff;
-  border: 2px solid #eee;
-  border-radius: 10px;
-  padding: 15px;
-  margin: 20px;
+  background: #fff; border: 2px solid #eee; border-radius: 10px;
+  padding: 15px; margin: 20px;
 }
 .question-text {
-  font-weight: bold;
-  font-size: 18px;
-  margin-bottom: 10px;
+  font-weight: bold; font-size: 18px; margin-bottom: 10px;
 }
 .option {
-  background: #f8f9fa;
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  padding: 10px;
-  margin: 6px 0;
-  cursor: pointer;
-  transition: 0.3s;
+  background: #f8f9fa; border: 2px solid #ddd; border-radius: 8px;
+  padding: 10px; margin: 6px 0; cursor: pointer; transition: 0.3s;
 }
-.option:hover {
-  background: #e3f2fd;
-}
-.option.selected {
-  background: #4CAF50;
-  color: white;
-  border-color: #45a049;
-}
+.option:hover { background: #e3f2fd; }
+.option.selected { background: #4CAF50; color: white; border-color: #45a049; }
 .submit-btn {
-  display: block;
-  background: #4CAF50;
-  color: white;
-  padding: 15px 40px;
-  border: none;
-  border-radius: 25px;
-  font-size: 18px;
-  margin: 25px auto;
-  cursor: pointer;
+  display: block; background: #4CAF50; color: white; padding: 15px 40px;
+  border: none; border-radius: 25px; font-size: 18px;
+  margin: 25px auto; cursor: pointer;
 }
 .results {
-  display: none;
-  background: #d4edda;
-  border: 2px solid #c3e6cb;
-  border-radius: 10px;
-  padding: 20px;
-  margin: 20px;
-  text-align: center;
+  display: none; background: #d4edda; border: 2px solid #c3e6cb;
+  border-radius: 10px; padding: 20px; margin: 20px; text-align: center;
 }
+#toast {
+  visibility: hidden;
+  min-width: 250px;
+  background-color: #4CAF50;
+  color: #fff;
+  text-align: center;
+  border-radius: 8px;
+  padding: 16px;
+  position: fixed;
+  z-index: 1;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  font-size: 17px;
+}
+#toast.show {
+  visibility: visible;
+  animation: fadein 0.5s, fadeout 0.5s 3.5s;
+}
+@keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+@keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
 </style>
 </head>
 <body>
@@ -110,12 +72,11 @@ body {
     <p>الفصل الدراسي الأول (2025/2026)</p>
   </div>
 
-  <div class="student-info">
+  <div style="text-align:center;padding:20px;">
     <label><strong>اسم الطالب:</strong></label><br>
-    <input type="text" id="studentName" placeholder="أدخل اسمك هنا...">
+    <input type="text" id="studentName" placeholder="أدخل اسمك هنا..." style="padding:10px;border:2px solid #ddd;border-radius:8px;width:70%;">
   </div>
 
-  <!-- الأسئلة -->
   <div id="questions"></div>
 
   <button class="submit-btn" onclick="submitExam()">إرسال الإجابات</button>
@@ -124,9 +85,9 @@ body {
     <div id="scoreText" style="font-size:22px;font-weight:bold"></div>
     <div id="resultMessage" style="margin-top:10px"></div>
   </div>
-
-  <button onclick="downloadCSV()" style="margin:20px auto;display:block;background:#007bff;color:white;padding:12px 25px;border:none;border-radius:10px;font-size:16px;cursor:pointer;">💾 تنزيل النتائج (CSV)</button>
 </div>
+
+<div id="toast">✅ تم حفظ النتيجة بنجاح!</div>
 
 <script>
 const quiz = [
@@ -167,6 +128,13 @@ function selectOption(el, qi, oi) {
   answers[qi] = (oi === quiz[qi].correct);
 }
 
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.className = "show";
+  setTimeout(() => toast.className = toast.className.replace("show", ""), 4000);
+}
+
 function submitExam() {
   const name = document.getElementById('studentName').value.trim();
   if (!name) return alert('أدخل اسم الطالب أولاً');
@@ -183,21 +151,14 @@ function submitExam() {
   resultsTable.push([name,score,totalQuestions,percent+"%"]);
 
   // إرسال النتيجة إلى Google Sheets
-  fetch("https://script.google.com/macros/s/AKfycbxx95gst4wuZmTgGNQeRRenGtR7NiuCJe5CjAmuJqXKkvsAjAT7wLn1yqwf369o6FtH/exec", {
+  fetch("https://script.google.com/macros/s/AKfycbzLHPxuvGemGr5qPJn9TbPp95noVtAHUAamHLsH7Mi_1jGxI4twazlQ8U8CMepODK6F/exec", {
     method:"POST",
-    body:JSON.stringify({name:name,score:score,total:totalQuestions,percent:percent+"%"}),
-    headers:{"Content-Type":"application/json"}
-  }).then(r=>console.log("تم الإرسال")).catch(e=>console.error(e));
-}
-
-function downloadCSV() {
-  let csv = "اسم الطالب,الإجابات الصحيحة,الإجمالي,النسبة\n";
-  resultsTable.forEach(r=>csv += r.join(",")+"\n");
-  const blob = new Blob([csv],{type:"text/csv"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "نتائج_الطلاب.csv";
-  a.click();
+    mode:"no-cors",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:name,score:score,total:totalQuestions,percent:percent+"%"})
+  })
+  .then(() => showToast("✅ تم حفظ النتيجة بنجاح!"))
+  .catch(() => showToast("⚠️ لم يتم الحفظ! تحقق من الاتصال."));
 }
 </script>
 </body>
