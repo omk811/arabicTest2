@@ -1,165 +1,487 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>الاختبار التفاعلي - الصف الخامس</title>
-<style>
-body {
-  font-family: 'Cairo', sans-serif;
-  background: linear-gradient(135deg,#667eea,#764ba2);
-  margin: 0; padding: 20px;
-}
-.container {
-  max-width: 900px; margin: auto; background: white;
-  border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-  overflow: hidden;
-}
-.header {
-  background: linear-gradient(45deg,#4CAF50,#45a049);
-  color: white; text-align: center; padding: 25px;
-}
-.question {
-  background: #fff; border: 2px solid #eee; border-radius: 10px;
-  padding: 15px; margin: 20px;
-}
-.question-text {
-  font-weight: bold; font-size: 18px; margin-bottom: 10px;
-}
-.option {
-  background: #f8f9fa; border: 2px solid #ddd; border-radius: 8px;
-  padding: 10px; margin: 6px 0; cursor: pointer; transition: 0.3s;
-}
-.option:hover { background: #e3f2fd; }
-.option.selected { background: #4CAF50; color: white; border-color: #45a049; }
-.submit-btn {
-  display: block; background: #4CAF50; color: white; padding: 15px 40px;
-  border: none; border-radius: 25px; font-size: 18px;
-  margin: 25px auto; cursor: pointer;
-}
-.results {
-  display: none; background: #d4edda; border: 2px solid #c3e6cb;
-  border-radius: 10px; padding: 20px; margin: 20px; text-align: center;
-}
-#toast {
-  visibility: hidden;
-  min-width: 250px;
-  background-color: #4CAF50;
-  color: #fff;
-  text-align: center;
-  border-radius: 8px;
-  padding: 16px;
-  position: fixed;
-  z-index: 1;
-  left: 50%;
-  bottom: 30px;
-  transform: translateX(-50%);
-  font-size: 17px;
-}
-#toast.show {
-  visibility: visible;
-  animation: fadein 0.5s, fadeout 0.5s 3.5s;
-}
-@keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
-@keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار التفاعلي - الصف الخامس</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100%;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .header p {
+            margin: 5px 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .student-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 3px solid #e9ecef;
+        }
+        
+        .student-info input {
+            width: 300px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        .section {
+            padding: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        .section-title {
+            background: linear-gradient(45deg, #FF6B6B, #ee5a52);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .reading-text {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border-right: 5px solid #4CAF50;
+            margin: 20px 0;
+            line-height: 1.8;
+            font-size: 18px;
+        }
+        
+        .poem-text {
+            background: #fff3cd;
+            padding: 25px;
+            border-radius: 12px;
+            border-right: 5px solid #ffc107;
+            margin: 20px 0;
+            line-height: 2;
+            font-size: 18px;
+            font-style: italic;
+        }
+        
+        .question {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .question-number {
+            background: #007bff;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196F3;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #4CAF50;
+            color: white;
+            border-color: #45a049;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 30px auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .results {
+            background: #d4edda;
+            border: 2px solid #c3e6cb;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+        
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #155724;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 20px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease;
+        }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <div class="header">
+            <h1>الاختبار القصير الأول - تفاعلي</h1>
+            <p>الفصل الدراسي الأول - العام الدراسي (2025/2026)</p>
+            <p>الصف الخامس</p>
+        </div>
+        
+        <div class="student-info">
+            <label for="studentName"><strong>اسم الطالب:</strong></label>
+            <input type="text" id="studentName" placeholder="أدخل اسمك هنا...">
+        </div>
+        
+        <!-- القسم الأول: مهارات القراءة -->
+        <div class="section">
+            <div class="section-title">أولاً: مهاراتي في القراءة</div>
+            
+            <div class="reading-text">
+                <strong>اقرأ الفقرة التالية ثم أجب:</strong><br><br>
+                "الأسدُ هو الملكُ العظيمُ للحيواناتِ. يُعرف بجرأتهِ وقوتهِ. يعيشُ الأسدُ في الغاباتِ والسهولِ العشبيةِ. يمتازُ بجسمٍ قويٍّ ورأسٍ كبيرٍ. لونهُ بنيُّ مائلٌ للصفرةِ. يتغذى الأسدُ على الحيواناتِ الأخرى، فهو حيوانٌ لاحمٌ.<br><br>
+                الأسودُ تعيشُ في مجموعاتٍ تُعرفُ بالأسرٍ. كلُ أسرةٍ من الأسودِ تتكونُ من أسدٍ واحدٍ، وعدةِ أسودٍ، وأشبالٍ. الأسدُ هو المسؤولُ عن حمايةِ الأسرةِ، وصيدِ الطعامِ."
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 1</div>
+                <div class="question-text">ما معنى كلمة "لاحم"؟</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q1')">يأكل العشب</div>
+                    <div class="option" onclick="selectOption(this, 'q1')">يأكل الحبوب</div>
+                    <div class="option" onclick="selectOption(this, 'q1')" data-correct="true">يأكل اللحوم</div>
+                    <div class="option" onclick="selectOption(this, 'q1')">يشرب الماء</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 2</div>
+                <div class="question-text">ما الموطن الذي يعيش فيه الأسد؟</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q2')" data-correct="true">الغابات والسهول العشبية</div>
+                    <div class="option" onclick="selectOption(this, 'q2')">الصحراء والجبال</div>
+                    <div class="option" onclick="selectOption(this, 'q2')">البحار والأنهار</div>
+                    <div class="option" onclick="selectOption(this, 'q2')">المدن والقرى</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 3</div>
+                <div class="question-text">ما مهمة الأسد في الأسرة؟</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q3')">اللعب مع الأشبال فقط</div>
+                    <div class="option" onclick="selectOption(this, 'q3')" data-correct="true">حماية الأسرة وصيد الطعام</div>
+                    <div class="option" onclick="selectOption(this, 'q3')">النوم والراحة</div>
+                    <div class="option" onclick="selectOption(this, 'q3')">البحث عن الماء فقط</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 4</div>
+                <div class="question-text">لماذا يُسمى الأسد ملك الحيوانات؟</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q4')">لأنه يأكل العشب</div>
+                    <div class="option" onclick="selectOption(this, 'q4')" data-correct="true">لأنه يُعرف بجرأته وقوته</div>
+                    <div class="option" onclick="selectOption(this, 'q4')">لأنه صغير الحجم</div>
+                    <div class="option" onclick="selectOption(this, 'q4')">لأنه يعيش في الماء</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- القسم الثاني: النصوص الأدبية -->
+        <div class="section">
+            <div class="section-title">ثانياً: النصوص الأدبية</div>
+            
+            <div class="poem-text">
+                <strong>اقرأ الأبيات التالية ثم أجب عن الأسئلة:</strong><br><br>
+                كان ابن داود يُقَرِّبُ في مجالسِهِ حمامَةً<br>
+                خَدَمَتْهُ عُمراً مِثلَما قَدْ شَاءَ صِدْقاً واستقامَةً<br>
+                فمضت إلى عمّاله يوماً تُبَلِّغهم سلامَهُ<br>
+                والكتبُ تحتَ جناحِها كُتِبَتْ لها فيها الكرامَةُ
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 5</div>
+                <div class="question-text">ما مرادف كلمة "مضت"؟</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q5')">جلست</div>
+                    <div class="option" onclick="selectOption(this, 'q5')" data-correct="true">ذهبت</div>
+                    <div class="option" onclick="selectOption(this, 'q5')">عادت</div>
+                    <div class="option" onclick="selectOption(this, 'q5')">نامت</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 6</div>
+                <div class="question-text">كيف كانت الحمامة تخدم سليمان عليه السلام؟</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q6')">بالغناء له</div>
+                    <div class="option" onclick="selectOption(this, 'q6')" data-correct="true">بتبليغ رسائله وحمل الكتب</div>
+                    <div class="option" onclick="selectOption(this, 'q6')">بحراسة القصر</div>
+                    <div class="option" onclick="selectOption(this, 'q6')">بإحضار الطعام</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 7</div>
+                <div class="question-text">ما وظيفة الحمامة عند سليمان كما وضحت الأبيات؟</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q7')">حارسة شخصية</div>
+                    <div class="option" onclick="selectOption(this, 'q7')" data-correct="true">رسولة تحمل الرسائل والكتب</div>
+                    <div class="option" onclick="selectOption(this, 'q7')">طباخة في القصر</div>
+                    <div class="option" onclick="selectOption(this, 'q7')">مغنية في المجالس</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 8</div>
+                <div class="question-text">هل كانت الحمامة تستحق أن تكون قريبة من سليمان؟</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q8')">لا، لأنها مجرد طائر</div>
+                    <div class="option" onclick="selectOption(this, 'q8')" data-correct="true">نعم، لأنها خدمته بصدق واستقامة</div>
+                    <div class="option" onclick="selectOption(this, 'q8')">لا، لأنها لا تفهم</div>
+                    <div class="option" onclick="selectOption(this, 'q8')">نعم، لأنها جميلة فقط</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- القسم الثالث: النحو -->
+        <div class="section">
+            <div class="section-title">ثالثاً: مهاراتي في الكتابة (النحو)</div>
+            
+            <div class="reading-text">
+                <strong>اقرأ الفقرة التالية:</strong><br><br>
+                "الصدقُ خلقٌ كريمٌ، يدلُّ على صفاءِ النفسِ ونقاءِ القلبِ. الصادقُ محبوبٌ بين الناسِ، لأنه لا يخدعُ ولا يكذبُ. وقد أمرنا الإسلامُ بالصدقِ في القولِ والعملِ."
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 9</div>
+                <div class="question-text">استخرج من الفقرة السابقة حرفاً مبنياً:</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q9')">الصدق</div>
+                    <div class="option" onclick="selectOption(this, 'q9')" data-correct="true">لا</div>
+                    <div class="option" onclick="selectOption(this, 'q9')">يدل</div>
+                    <div class="option" onclick="selectOption(this, 'q9')">كريم</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 10</div>
+                <div class="question-text">استخرج من الفقرة فعلاً مضارعاً معرباً:</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q10')">أمرنا</div>
+                    <div class="option" onclick="selectOption(this, 'q10')" data-correct="true">يدل</div>
+                    <div class="option" onclick="selectOption(this, 'q10')">الصدق</div>
+                    <div class="option" onclick="selectOption(this, 'q10')">كريم</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 11</div>
+                <div class="question-text">استخرج من الفقرة مبتدأً مرفوعاً:</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q11')" data-correct="true">الصدق</div>
+                    <div class="option" onclick="selectOption(this, 'q11')">خلق</div>
+                    <div class="option" onclick="selectOption(this, 'q11')">يدل</div>
+                    <div class="option" onclick="selectOption(this, 'q11')">النفس</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 12</div>
+                <div class="question-text">أكمل: الأفعال المبنية دائماً هي الماضي والأمر، أما الفعل _______ فيكون معرباً:</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q12')">الماضي</div>
+                    <div class="option" onclick="selectOption(this, 'q12')" data-correct="true">المضارع</div>
+                    <div class="option" onclick="selectOption(this, 'q12')">الأمر</div>
+                    <div class="option" onclick="selectOption(this, 'q12')">المبني</div>
+                </div>
+            </div>
+            
+            <div class="question">
+                <div class="question-number">السؤال 13</div>
+                <div class="question-text">كل الكلمات تصلح أن تكون خبراً لكلمة "الدراجة _____" ما عدا:</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(this, 'q13')">سريعة</div>
+                    <div class="option" onclick="selectOption(this, 'q13')">جديدة</div>
+                    <div class="option" onclick="selectOption(this, 'q13')">جميلة</div>
+                    <div class="option" onclick="selectOption(this, 'q13')" data-correct="true">تعطلت</div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="submit-btn" onclick="submitExam()">إرسال الإجابات</button>
+        
+        <div class="results" id="results">
+            <div class="score" id="scoreText"></div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="resultMessage"></p>
+        </div>
+    </div>
 
-<div class="container">
-  <div class="header">
-    <h1>الاختبار القصير الأول - الصف الخامس</h1>
-    <p>الفصل الدراسي الأول (2025/2026)</p>
-  </div>
-
-  <div style="text-align:center;padding:20px;">
-    <label><strong>اسم الطالب:</strong></label><br>
-    <input type="text" id="studentName" placeholder="أدخل اسمك هنا..." style="padding:10px;border:2px solid #ddd;border-radius:8px;width:70%;">
-  </div>
-
-  <div id="questions"></div>
-
-  <button class="submit-btn" onclick="submitExam()">إرسال الإجابات</button>
-
-  <div class="results" id="results">
-    <div id="scoreText" style="font-size:22px;font-weight:bold"></div>
-    <div id="resultMessage" style="margin-top:10px"></div>
-  </div>
-</div>
-
-<div id="toast">✅ تم حفظ النتيجة بنجاح!</div>
-
-<script>
-const quiz = [
-  {q:"ما معنى كلمة (لاحم)؟", options:["يأكل العشب","يأكل اللحوم","يأكل الحبوب","يشرب الماء"], correct:1},
-  {q:"ما الموطن الذي يعيش فيه الأسد؟", options:["الغابات والسهول العشبية","الصحراء والجبال","البحار","المدن"], correct:0},
-  {q:"ما مهمة الأسد في الأسرة؟", options:["اللعب مع الأشبال","حماية الأسرة وصيد الطعام","النوم","البحث عن الماء"], correct:1},
-  {q:"لماذا يُسمى الأسد ملك الحيوانات؟", options:["لأنه يأكل العشب","لأنه قوي وجريء","لأنه صغير","لأنه يعيش في الماء"], correct:1},
-  {q:"ما مرادف كلمة (مضت)؟", options:["جلست","ذهبت","عادت","نامت"], correct:1},
-  {q:"كيف كانت الحمامة تخدم سليمان عليه السلام؟", options:["بالغناء","بتبليغ الرسائل","بحراسة القصر","بإحضار الطعام"], correct:1},
-  {q:"ما وظيفة الحمامة عند سليمان؟", options:["حارسة","رسولة","طباخة","مغنية"], correct:1},
-  {q:"هل كانت الحمامة تستحق القرب من سليمان؟", options:["لا","نعم لخدمتها بصدق","لا لأنها طائر","نعم لأنها جميلة"], correct:1},
-  {q:"استخرج حرفًا مبنيًا من الفقرة:", options:["الصدق","لا","يدل","كريم"], correct:1},
-  {q:"استخرج فعلاً مضارعًا معربًا:", options:["أمرنا","يدل","الصدق","كريم"], correct:1},
-  {q:"استخرج مبتدأً مرفوعًا:", options:["الصدق","خلق","يدل","النفس"], correct:0},
-  {q:"أكمل: الأفعال المبنية دائماً هي الماضي والأمر، أما الفعل ____ فيكون معرباً:", options:["الماضي","المضارع","الأمر","المبني"], correct:1},
-  {q:"كل الكلمات تصلح أن تكون خبراً لكلمة (الدراجة) ما عدا:", options:["سريعة","جديدة","جميلة","تعطلت"], correct:3}
-];
-
-let answers={}, resultsTable=[];
-const totalQuestions = quiz.length;
-
-function loadQuestions() {
-  const container = document.getElementById('questions');
-  quiz.forEach((q,i)=>{
-    let div = document.createElement('div');
-    div.className='question';
-    div.innerHTML = `<div class="question-text">(${i+1}) ${q.q}</div>` + 
-      q.options.map((opt,j)=>`<div class="option" onclick="selectOption(this,${i},${j})">${opt}</div>`).join('');
-    container.appendChild(div);
-  });
-}
-loadQuestions();
-
-function selectOption(el, qi, oi) {
-  const parent = el.parentElement;
-  parent.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
-  el.classList.add('selected');
-  answers[qi] = (oi === quiz[qi].correct);
-}
-
-function showToast(msg) {
-  const toast = document.getElementById("toast");
-  toast.textContent = msg;
-  toast.className = "show";
-  setTimeout(() => toast.className = toast.className.replace("show", ""), 4000);
-}
-
-function submitExam() {
-  const name = document.getElementById('studentName').value.trim();
-  if (!name) return alert('أدخل اسم الطالب أولاً');
-  if (Object.keys(answers).length < totalQuestions) return alert('أجب على جميع الأسئلة');
-
-  let score = 0;
-  for (let q in answers) if (answers[q]) score++;
-  const percent = Math.round((score / totalQuestions) * 100);
-
-  document.getElementById('results').style.display='block';
-  document.getElementById('scoreText').textContent = `${name}: ${score}/${totalQuestions} (${percent}%)`;
-  document.getElementById('resultMessage').textContent = percent>=80 ? '🌟 ممتاز جداً!' : percent>=70 ? '👏 جيد!' : '💪 حاول مجدداً!';
-
-  resultsTable.push([name,score,totalQuestions,percent+"%"]);
-
-  // إرسال النتيجة إلى Google Sheets
-  fetch("https://script.google.com/macros/s/AKfycbzLHPxuvGemGr5qPJn9TbPp95noVtAHUAamHLsH7Mi_1jGxI4twazlQ8U8CMepODK6F/exec", {
-    method:"POST",
-    mode:"no-cors",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({name:name,score:score,total:totalQuestions,percent:percent+"%"})
-  })
-  .then(() => showToast("✅ تم حفظ النتيجة بنجاح!"))
-  .catch(() => showToast("⚠️ لم يتم الحفظ! تحقق من الاتصال."));
-}
-</script>
-</body>
+    <script>
+        let answers = {};
+        const totalQuestions = 13;
+        
+        function selectOption(element, questionId) {
+            // إزالة التحديد من جميع الخيارات في نفس السؤال
+            const questionDiv = element.parentElement;
+            const options = questionDiv.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // تحديد الخيار المختار
+            element.classList.add('selected');
+            
+            // حفظ الإجابة
+            answers[questionId] = element.hasAttribute('data-correct');
+        }
+        
+        function submitExam() {
+            const studentName = document.getElementById('studentName').value;
+            
+            if (!studentName.trim()) {
+                alert('يرجى إدخال اسم الطالب أولاً');
+                return;
+            }
+            
+            if (Object.keys(answers).length < totalQuestions) {
+                alert('يرجى الإجابة على جميع الأسئلة');
+                return;
+            }
+            
+            // حساب النتيجة
+            let correctAnswers = 0;
+            for (let questionId in answers) {
+                if (answers[questionId]) {
+                    correctAnswers++;
+                }
+            }
+            
+            const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+            
+            // عرض النتائج
+            const resultsDiv = document.getElementById('results');
+            const scoreText = document.getElementById('scoreText');
+            const progressFill = document.getElementById('progressFill');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            scoreText.textContent = `${studentName}: ${correctAnswers}/${totalQuestions} (${percentage}%)`;
+            
+            setTimeout(() => {
+                progressFill.style.width = percentage + '%';
+            }, 500);
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = '🌟 ممتاز! أداء رائع جداً!';
+                resultsDiv.style.background = '#d4edda';
+                resultsDiv.style.borderColor = '#c3e6cb';
+            } else if (percentage >= 80) {
+                message = '👏 جيد جداً! استمر في التقدم!';
+                resultsDiv.style.background = '#d1ecf1';
+                resultsDiv.style.borderColor = '#bee5eb';
+            } else if (percentage >= 70) {
+                message = '👍 جيد! يمكنك تحسين أدائك أكثر!';
+                resultsDiv.style.background = '#fff3cd';
+                resultsDiv.style.borderColor = '#ffeaa7';
+            } else {
+                message = '💪 تحتاج إلى مراجعة أكثر. لا تستسلم!';
+                resultsDiv.style.background = '#f8d7da';
+                resultsDiv.style.borderColor = '#f5c6cb';
+            }
+            
+            resultMessage.textContent = message;
+            resultsDiv.style.display = 'block';
+            
+            // التمرير إلى النتائج
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'994bf024e126d1f0',t:'MTc2MTUwMjUxNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
