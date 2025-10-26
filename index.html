@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الاختبار التفاعلي - الصف الخامس</title>
+<style>
+body {
+  font-family: 'Cairo', sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  overflow: hidden;
+}
+.header {
+  background: linear-gradient(45deg, #4CAF50, #45a049);
+  color: #fff;
+  text-align: center;
+  padding: 25px;
+}
+.header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.student-info {
+  text-align: center;
+  padding: 20px;
+  background: #f8f9fa;
+  border-bottom: 2px solid #eee;
+}
+.student-info input {
+  width: 70%;
+  padding: 10px;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.section-title {
+  background: linear-gradient(45deg, #FF6B6B, #ee5a52);
+  color: white;
+  text-align: center;
+  padding: 12px;
+  font-weight: bold;
+  margin: 20px;
+  border-radius: 10px;
+}
+.question {
+  background: #fff;
+  border: 2px solid #eee;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 20px;
+}
+.question-text {
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.option {
+  background: #f8f9fa;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 6px 0;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.option:hover {
+  background: #e3f2fd;
+}
+.option.selected {
+  background: #4CAF50;
+  color: white;
+  border-color: #45a049;
+}
+.submit-btn {
+  display: block;
+  background: #4CAF50;
+  color: white;
+  padding: 15px 40px;
+  border: none;
+  border-radius: 25px;
+  font-size: 18px;
+  margin: 25px auto;
+  cursor: pointer;
+}
+.results {
+  display: none;
+  background: #d4edda;
+  border: 2px solid #c3e6cb;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>الاختبار القصير الأول - الصف الخامس</h1>
+    <p>الفصل الدراسي الأول (2025/2026)</p>
+  </div>
+
+  <div class="student-info">
+    <label><strong>اسم الطالب:</strong></label><br>
+    <input type="text" id="studentName" placeholder="أدخل اسمك هنا...">
+  </div>
+
+  <!-- الأسئلة -->
+  <div id="questions"></div>
+
+  <button class="submit-btn" onclick="submitExam()">إرسال الإجابات</button>
+
+  <div class="results" id="results">
+    <div id="scoreText" style="font-size:22px;font-weight:bold"></div>
+    <div id="resultMessage" style="margin-top:10px"></div>
+  </div>
+
+  <button onclick="downloadCSV()" style="margin:20px auto;display:block;background:#007bff;color:white;padding:12px 25px;border:none;border-radius:10px;font-size:16px;cursor:pointer;">💾 تنزيل النتائج (CSV)</button>
+</div>
+
+<script>
+const quiz = [
+  {q:"ما معنى كلمة (لاحم)؟", options:["يأكل العشب","يأكل اللحوم","يأكل الحبوب","يشرب الماء"], correct:1},
+  {q:"ما الموطن الذي يعيش فيه الأسد؟", options:["الغابات والسهول العشبية","الصحراء والجبال","البحار","المدن"], correct:0},
+  {q:"ما مهمة الأسد في الأسرة؟", options:["اللعب مع الأشبال","حماية الأسرة وصيد الطعام","النوم","البحث عن الماء"], correct:1},
+  {q:"لماذا يُسمى الأسد ملك الحيوانات؟", options:["لأنه يأكل العشب","لأنه قوي وجريء","لأنه صغير","لأنه يعيش في الماء"], correct:1},
+  {q:"ما مرادف كلمة (مضت)؟", options:["جلست","ذهبت","عادت","نامت"], correct:1},
+  {q:"كيف كانت الحمامة تخدم سليمان عليه السلام؟", options:["بالغناء","بتبليغ الرسائل","بحراسة القصر","بإحضار الطعام"], correct:1},
+  {q:"ما وظيفة الحمامة عند سليمان؟", options:["حارسة","رسولة","طباخة","مغنية"], correct:1},
+  {q:"هل كانت الحمامة تستحق القرب من سليمان؟", options:["لا","نعم لخدمتها بصدق","لا لأنها طائر","نعم لأنها جميلة"], correct:1},
+  {q:"استخرج حرفًا مبنيًا من الفقرة:", options:["الصدق","لا","يدل","كريم"], correct:1},
+  {q:"استخرج فعلاً مضارعًا معربًا:", options:["أمرنا","يدل","الصدق","كريم"], correct:1},
+  {q:"استخرج مبتدأً مرفوعًا:", options:["الصدق","خلق","يدل","النفس"], correct:0},
+  {q:"أكمل: الأفعال المبنية دائماً هي الماضي والأمر، أما الفعل ____ فيكون معرباً:", options:["الماضي","المضارع","الأمر","المبني"], correct:1},
+  {q:"كل الكلمات تصلح أن تكون خبراً لكلمة (الدراجة) ما عدا:", options:["سريعة","جديدة","جميلة","تعطلت"], correct:3}
+];
+
+let answers={}, resultsTable=[];
+const totalQuestions = quiz.length;
+
+function loadQuestions() {
+  const container = document.getElementById('questions');
+  quiz.forEach((q,i)=>{
+    let div = document.createElement('div');
+    div.className='question';
+    div.innerHTML = `<div class="question-text">(${i+1}) ${q.q}</div>` + 
+      q.options.map((opt,j)=>`<div class="option" onclick="selectOption(this,${i},${j})">${opt}</div>`).join('');
+    container.appendChild(div);
+  });
+}
+loadQuestions();
+
+function selectOption(el, qi, oi) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[qi] = (oi === quiz[qi].correct);
+}
+
+function submitExam() {
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) return alert('أدخل اسم الطالب أولاً');
+  if (Object.keys(answers).length < totalQuestions) return alert('أجب على جميع الأسئلة');
+
+  let score = 0;
+  for (let q in answers) if (answers[q]) score++;
+  const percent = Math.round((score / totalQuestions) * 100);
+
+  document.getElementById('results').style.display='block';
+  document.getElementById('scoreText').textContent = `${name}: ${score}/${totalQuestions} (${percent}%)`;
+  document.getElementById('resultMessage').textContent = percent>=80 ? '🌟 ممتاز جداً!' : percent>=70 ? '👏 جيد!' : '💪 حاول مجدداً!';
+
+  resultsTable.push([name,score,totalQuestions,percent+"%"]);
+
+  // إرسال النتيجة إلى Google Sheets
+  fetch("https://script.google.com/macros/s/AKfycbxx95gst4wuZmTgGNQeRRenGtR7NiuCJe5CjAmuJqXKkvsAjAT7wLn1yqwf369o6FtH/exec", {
+    method:"POST",
+    body:JSON.stringify({name:name,score:score,total:totalQuestions,percent:percent+"%"}),
+    headers:{"Content-Type":"application/json"}
+  }).then(r=>console.log("تم الإرسال")).catch(e=>console.error(e));
+}
+
+function downloadCSV() {
+  let csv = "اسم الطالب,الإجابات الصحيحة,الإجمالي,النسبة\n";
+  resultsTable.forEach(r=>csv += r.join(",")+"\n");
+  const blob = new Blob([csv],{type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "نتائج_الطلاب.csv";
+  a.click();
+}
+</script>
+</body>
+</html>
